@@ -28,20 +28,25 @@ server {
         proxy_read_timeout 180s;
     }
 
-    # Static media: HLS playlists/segments + thumbnails
-    location /media/ {
-        alias /srv/videoflix/media/;
+    # Public media: thumbnails only
+    location /media/thumbs/ {
+        alias /srv/videoflix/media/thumbs/;
         expires 7d;
         add_header Cache-Control "public, max-age=604800";
         add_header Access-Control-Allow-Origin "https://videoflix.webapp.local";
         add_header Access-Control-Allow-Credentials "true";
 
-        # Allow preflight for HLS segments
+        # Allow CORS preflight for thumbnail requests
         if ($request_method = 'OPTIONS') {
             add_header Access-Control-Allow-Methods 'GET, OPTIONS';
             add_header Access-Control-Allow-Headers 'Authorization,Range,DNT,User-Agent';
             return 204;
         }
+    }
+
+    # Sources and HLS must only be reachable through the authenticated API.
+    location /media/ {
+        return 404;
     }
 
     # Basic security headers
